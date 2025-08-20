@@ -1,0 +1,111 @@
+#include <WiFi.h>
+#include <WebServer.h>
+
+// Wi-Fi credentials
+const char* ssid = "YOUR_WIFI_SSID";
+const char* password = "YOUR_WIFI_PASSWORD";
+
+const int ledPin = 2; // Onboard LED
+WebServer server(80);
+
+String htmlPage() {
+  String html = R"rawliteral(
+  <!DOCTYPE html>
+  <html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #0a0a0a;
+        color: #e0e0e0;
+        font-family: 'Helvetica Neue', sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        transition: background-color 0.5s ease;
+      }
+      h1 {
+        font-weight: 300;
+        letter-spacing: 2px;
+        margin-bottom: 40px;
+      }
+      .button {
+        padding: 15px 40px;
+        font-size: 18px;
+        margin: 10px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .on {
+        background-color: #1e88e5;
+        color: white;
+      }
+      .off {
+        background-color: #e53935;
+        color: white;
+      }
+      .button:hover {
+        transform: scale(1.05);
+        filter: brightness(1.1);
+      }
+      footer {
+        position: absolute;
+        bottom: 20px;
+        font-size: 12px;
+        opacity: 0.5;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>LED CONTROL</h1>
+    <a href="/on"><button class="button on">TURN ON</button></a>
+    <a href="/off"><button class="button off">TURN OFF</button></a>
+    <footer>Robovation Studio</footer>
+  </body>
+  </html>
+  )rawliteral";
+  return html;
+}
+
+void handleRoot() {
+  server.send(200, "text/html", htmlPage());
+}
+
+void handleLEDOn() {
+  digitalWrite(ledPin, HIGH);
+  server.send(200, "text/html", htmlPage());
+}
+
+void handleLEDOff() {
+  digitalWrite(ledPin, LOW);
+  server.send(200, "text/html", htmlPage());
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(ledPin, OUTPUT);
+  digitalWrite(ledPin, LOW);
+
+  WiFi.begin(ssid, password);
+  Serial.println("Connecting to WiFi...");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nConnected: " + WiFi.localIP().toString());
+
+  server.on("/", handleRoot);
+  server.on("/on", handleLEDOn);
+  server.on("/off", handleLEDOff);
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+}
