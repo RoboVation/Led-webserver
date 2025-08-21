@@ -1,0 +1,41 @@
+🔌 Step 1: Upload the code to ESP32
+
+-Flash the cinematic LED control code to your ESP32.
+
+-Open Serial Monitor → note the local IP address (something like 192.168.1.120).
+
+-Test it by typing that IP in your browser → you should see the LED control page locally.
+
+🖥 Step 2: Install ngrok on your PC
+
+-Download from 👉 https://ngrok.com/download
+
+
+-Extract and place it in a known folder.
+
+-Sign up for a free account and get your AuthToken.
+
+In terminal / cmd run:
+ngrok config add-authtoken YOUR_TOKEN
+
+🌐 Step 3: Run ngrok tunnel
+-In your terminal, run this command (replace with ESP32’s IP from Serial Monitor):
+ngrok http Your_Local_IP
+
+Ex-
+192.168.1.120 = ESP32’s local IP
+
+🔗 Step 4: Get your public link
+
+-After running ngrok, you’ll see output like:
+
+-Forwarding  https://abcd-1234.ngrok-free.app -> http://192.168.1.120:80
+-Copy that https://abcd-1234.ngrok-free.app link.
+
+-Open it on your phone (even with mobile data, outside Wi-Fi) → you should see the cinematic control page.
+
+
+⚠️ Important Notes
+ESP32 and PC must be on the same Wi-Fi / LAN (ngrok can only reach what your PC sees).
+
+Keep ngrok terminal running — if you close it, the link dies.
